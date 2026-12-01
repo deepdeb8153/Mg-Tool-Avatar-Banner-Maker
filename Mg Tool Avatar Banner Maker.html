@@ -1,0 +1,905 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mg Tool Avatar &amp; Banner Maker</title>
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1020;
+  --navy:#141d33;
+  --line:#293653;
+  --muted:#aab6ce;
+  --accent:#8b7cff;
+  --accent2:#6f5cf5;
+  --good:#4ade80;
+  --bad:#fb7185;
+  --glass:rgba(255,255,255,.07);
+  --glass-strong:rgba(255,255,255,.12);
+  --edge:rgba(255,255,255,.22);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{
+  margin:0;min-height:100vh;
+  background:
+    radial-gradient(60% 40% at 15% 8%,rgba(139,124,255,.55),transparent 70%),
+    radial-gradient(50% 40% at 90% 30%,rgba(76,110,255,.35),transparent 70%),
+    radial-gradient(60% 45% at 30% 95%,rgba(139,124,255,.35),transparent 70%),
+    linear-gradient(135deg,#0b1020,#121a31 55%,#0d1428);
+  background-attachment:fixed;
+  font:15px system-ui,-apple-system,Arial;
+  color:#f5f7ff;
+  padding:18px;
+  position:relative;overflow-x:hidden;
+}
+/* floating liquid blobs */
+body::before,body::after{
+  content:"";position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(50px);
+}
+body::before{width:260px;height:260px;left:-60px;top:30%;background:rgba(139,124,255,.45);animation:float1 14s ease-in-out infinite alternate}
+body::after{width:300px;height:300px;right:-90px;bottom:8%;background:rgba(80,120,255,.32);animation:float2 17s ease-in-out infinite alternate}
+@keyframes float1{to{transform:translate(70px,-90px) scale(1.2)}}
+@keyframes float2{to{transform:translate(-80px,70px) scale(1.15)}}
+main{max-width:980px;margin:auto;position:relative;z-index:1}
+.hero{margin:8px 0 22px}
+.hero h1{
+  font-size:clamp(25px,5vw,38px);margin:0 0 8px;
+  background:linear-gradient(120deg,#fff,#c9c2ff 60%,#8b7cff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p,.muted{color:var(--muted);line-height:1.55}
+
+/* LIQUID GLASS PANEL */
+.panel{
+  position:relative;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(139,124,255,.08));
+  -webkit-backdrop-filter:blur(26px) saturate(180%);
+  backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid var(--edge);
+  border-radius:26px;
+  padding:20px;
+  margin:16px 0;
+  box-shadow:
+    0 18px 40px rgba(0,0,0,.35),
+    inset 0 1.5px 0 rgba(255,255,255,.35),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    inset 0 0 28px rgba(139,124,255,.08);
+  overflow:hidden;
+}
+.panel::before{ /* specular shine */
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 72%,rgba(255,255,255,.08) 100%);
+}
+.panel>*{position:relative}
+h2{font-size:18px;margin:0 0 12px}
+
+.drop{
+  border:1.5px dashed rgba(255,255,255,.3);
+  border-radius:20px;padding:22px;text-align:center;
+  background:rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+input[type=file]{max-width:100%;color:var(--muted)}
+input[type=file]::file-selector-button{
+  border:1px solid var(--edge);border-radius:12px;padding:8px 14px;margin-right:10px;
+  background:rgba(255,255,255,.12);color:#fff;font-weight:600;cursor:pointer;
+}
+
+button{
+  position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:16px;padding:12px 18px;
+  background:linear-gradient(180deg,rgba(168,155,255,.95),rgba(111,92,245,.85));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:#fff;font-weight:700;cursor:pointer;margin:5px 6px 5px 0;
+  box-shadow:0 8px 22px rgba(111,92,245,.45),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -6px 12px rgba(60,40,200,.35);
+  transition:transform .18s,box-shadow .18s;
+}
+button::after{
+  content:"";position:absolute;left:8%;right:8%;top:2px;height:45%;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none;
+}
+button:active{transform:scale(.96)}
+button.secondary{
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));
+  box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1.5px 0 rgba(255,255,255,.3);
+}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.preview{
+  background:rgba(5,8,18,.55);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:20px;min-height:240px;
+  display:grid;place-items:center;padding:12px;overflow:auto;
+  box-shadow:inset 0 2px 14px rgba(0,0,0,.5);
+}
+.preview canvas{max-width:100%;max-height:420px;image-rendering:pixelated;object-fit:contain;border-radius:6px}
+.meta{font-family:ui-monospace,monospace;color:#d6def2;font-size:13px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+.status{
+  padding:13px 15px;border-radius:18px;
+  background:rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  color:#cbd5e1;margin-top:12px;white-space:pre-wrap;line-height:1.5;
+}
+.status.ok{color:var(--good)}
+.status.err{color:var(--bad)}
+.warning{
+  border:1px solid rgba(251,191,36,.35);border-left:3px solid #fbbf24;
+  padding:12px 14px;background:rgba(251,191,36,.1);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  color:#fde68a;border-radius:16px;font-size:13px;line-height:1.5;
+}
+label{display:block;font-weight:650;margin:8px 0}
+.small{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+
+<body>
+<main>
+
+<header class="hero">
+<h1>MG Tool Avatar &amp; Banner Maker</h1>
+<p>Upload, preview, replace and export ASTC textures while preserving original file structure.</p>
+</header>
+
+<section class="panel">
+<h2>1. Upload Original ASTC Texture</h2>
+<div class="drop">
+<input id="original" type="file" accept="*/*">
+<p class="small">Upload your original ASTC texture file.</p>
+</div>
+<div id="info" class="meta" style="margin-top:12px">No file selected.</div>
+</section>
+
+<section class="panel">
+<h2>2. Original Texture Preview</h2>
+<div class="grid">
+<div class="preview">
+<canvas id="originalCanvas"></canvas>
+</div>
+<div>
+<p class="muted">Original decoded texture preview.</p>
+<button id="downloadPng" disabled>Download Original PNG</button>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>3. Replace With Your Image</h2>
+<label for="replacement">Choose Replacement Image</label>
+<input id="replacement" type="file" accept="image/png,image/jpeg,image/webp">
+<p id="replacementInfo" class="muted">Upload original ASTC texture first.</p>
+
+<div class="grid">
+<div class="preview">
+<canvas id="replacementCanvas"></canvas>
+</div>
+<div>
+<p class="muted">Replacement preview at original dimensions.</p>
+<button id="export" disabled>Export Replacement ASTC</button>
+<button id="clearReplacement" class="secondary" disabled>Clear Replacement</button>
+</div>
+</div>
+</section>
+
+<div id="status" class="status">Waiting for an ASTC file.</div>
+
+<div class="warning" style="margin-top:14px">
+<strong>Important:</strong> This tool works with standalone 2D ASTC files. It does not unpack Unity AssetBundles, APK, OBB or PAK containers. Preserving trailing bytes does not guarantee compatibility with every game's texture format.
+</div>
+
+<p class="small">
+All processing happens locally in your browser. Internet connection is required to load the ASTC codec.
+</p>
+
+</main>
+
+<script type="module">
+
+const $ = id => document.getElementById(id);
+
+let originalBytes = null;
+let originalFileName = "";
+let originalTrailingBytes = new Uint8Array(0);
+
+let header = null;
+let decodedRGBA = null;
+let replacementRGBA = null;
+let codecPromise = null;
+
+
+// STATUS
+
+function setStatus(message,type=""){
+  $("status").textContent=message;
+  $("status").className="status"+(type?" "+type:"");
+}
+
+
+// HEADER HELPERS
+
+function read24(a,o){
+  return a[o]|(a[o+1]<<8)|(a[o+2]<<16);
+}
+
+function write24(a,o,v){
+  a[o]=v&255;
+  a[o+1]=(v>>8)&255;
+  a[o+2]=(v>>16)&255;
+}
+
+
+// PARSE ASTC
+
+function parseASTCHeader(bytes){
+
+  if(bytes.length<16){
+    throw new Error("File is shorter than 16-byte ASTC header.");
+  }
+
+  if(
+    bytes[0]!==0x13 ||
+    bytes[1]!==0xAB ||
+    bytes[2]!==0xA1 ||
+    bytes[3]!==0x5C
+  ){
+    throw new Error("Invalid ASTC magic header.");
+  }
+
+  const bw=bytes[4];
+  const bh=bytes[5];
+  const bd=bytes[6];
+
+  const width=read24(bytes,7);
+  const height=read24(bytes,10);
+  const depth=read24(bytes,13);
+
+  const validBlocks=[4,5,6,8,10,12];
+
+  if(
+    !validBlocks.includes(bw) ||
+    !validBlocks.includes(bh) ||
+    bd!==1
+  ){
+    throw new Error("Unsupported ASTC block configuration.");
+  }
+
+  if(!width||!height||depth!==1){
+    throw new Error("Invalid texture dimensions.");
+  }
+
+  const blocksX=Math.ceil(width/bw);
+  const blocksY=Math.ceil(height/bh);
+
+  const expectedPayload=blocksX*blocksY*16;
+
+  const expectedFileSize=16+expectedPayload;
+
+  if(bytes.length<expectedFileSize){
+    throw new Error(
+      `Incomplete ASTC data. Expected ${expectedFileSize} bytes.`
+    );
+  }
+
+  return {
+    bw,bh,bd,
+    width,height,depth,
+    expectedPayload,
+    expectedFileSize,
+    extraBytes:bytes.length-expectedFileSize
+  };
+}
+
+
+// LOAD ASTC CODEC
+
+async function loadCodec(){
+
+  if(!codecPromise){
+
+    codecPromise=(async()=>{
+
+      const sources=[
+        "https://esm.run/astc-encoder.js@1.0.0",
+        "https://esm.sh/astc-encoder.js@1.0.0"
+      ];
+
+      let lastError;
+
+      for(const source of sources){
+
+        try{
+
+          const mod=await import(source);
+
+          if(
+            mod &&
+            mod.ASTCConfig &&
+            mod.ASTCContext &&
+            mod.ASTCProfile
+          ){
+            return mod;
+          }
+
+          throw new Error("ASTC API unavailable.");
+
+        }catch(error){
+          lastError=error;
+        }
+      }
+
+      throw new Error(
+        "ASTC codec could not load: "+
+        (lastError?.message||"Network error")
+      );
+
+    })();
+  }
+
+  try{
+    return await codecPromise;
+  }catch(error){
+    codecPromise=null;
+    throw error;
+  }
+}
+
+
+// CREATE CODEC CONTEXT
+
+async function makeCodecContext(h){
+
+  const m=await loadCodec();
+
+  const config=new m.ASTCConfig(
+    m.ASTCProfile.LDR_SRGB,
+    h.bw,
+    h.bh,
+    1,
+    m.ASTCQualityPreset.MEDIUM
+  );
+
+  return {
+    m,
+    context:new m.ASTCContext(config),
+    swizzle:new m.ASTCSwizzle()
+  };
+}
+
+
+// DRAW IMAGE
+
+function drawRGBA(canvas,rgba,width,height,flipY=false){
+
+  canvas.width=width;
+  canvas.height=height;
+
+  const ctx=canvas.getContext("2d");
+
+  let pixels=rgba;
+
+  if(flipY){
+
+    pixels=new Uint8ClampedArray(rgba.length);
+
+    const rowBytes=width*4;
+
+    for(let y=0;y<height;y++){
+
+      const sourceRow=height-1-y;
+
+      pixels.set(
+        rgba.subarray(
+          sourceRow*rowBytes,
+          (sourceRow+1)*rowBytes
+        ),
+        y*rowBytes
+      );
+
+    }
+  }
+
+  ctx.putImageData(
+    new ImageData(pixels,width,height),
+    0,0
+  );
+}
+
+
+// ORIENTATION FIX
+// The game's ASTC data is stored bottom-up (that's why the original preview
+// needs flipY). Replacement was exported un-flipped => upside-down in game.
+function orient(rgba,width,height,flipY,flipX){
+  const out=new Uint8ClampedArray(rgba.length);
+  for(let y=0;y<height;y++){
+    const sy=flipY?height-1-y:y;
+    for(let x=0;x<width;x++){
+      const sx=flipX?width-1-x:x;
+      const si=(sy*width+sx)*4,di=(y*width+x)*4;
+      out[di]=rgba[si];out[di+1]=rgba[si+1];out[di+2]=rgba[si+2];out[di+3]=rgba[si+3];
+    }
+  }
+  return out;
+}
+
+
+// DOWNLOAD
+
+function downloadBlob(blob,filename){
+
+  const url=URL.createObjectURL(blob);
+
+  const a=document.createElement("a");
+
+  a.href=url;
+  a.download=filename;
+
+  document.body.appendChild(a);
+
+  a.click();
+  a.remove();
+
+  setTimeout(()=>{
+    URL.revokeObjectURL(url);
+  },3000);
+}
+
+
+// MODIFIED FILENAME
+
+function makeModifiedFilename(name){
+
+  const safeName=(name||"texture.astc")
+    .replace(/[\\/:*?"<>|]/g,"_");
+
+  if(safeName.toLowerCase().startsWith("modified_")){
+    return safeName;
+  }
+
+  return "modified_"+safeName;
+}
+
+
+// RESET
+
+function resetTextureState(){
+
+  originalBytes=null;
+  originalFileName="";
+  originalTrailingBytes=new Uint8Array(0);
+
+  header=null;
+  decodedRGBA=null;
+  replacementRGBA=null;
+
+  $("info").textContent="No valid ASTC texture loaded.";
+
+  $("originalCanvas").width=0;
+  $("originalCanvas").height=0;
+
+  $("replacementCanvas").width=0;
+  $("replacementCanvas").height=0;
+
+  $("downloadPng").disabled=true;
+  $("export").disabled=true;
+  $("clearReplacement").disabled=true;
+
+  $("replacementInfo").textContent=
+    "Upload the original ASTC texture first.";
+}
+
+
+// ==================================
+// ORIGINAL TEXTURE UPLOAD
+// ==================================
+
+$("original").addEventListener("change",async event=>{
+
+  const file=event.target.files?.[0];
+
+  if(!file)return;
+
+  resetTextureState();
+
+  try{
+
+    setStatus("Reading original texture...");
+
+    const bytes=new Uint8Array(
+      await file.arrayBuffer()
+    );
+
+    originalFileName=file.name;
+
+    const parsed=parseASTCHeader(bytes);
+
+    header=parsed;
+    originalBytes=bytes;
+
+    // IMPORTANT FIX:
+    // Preserve all original bytes after ASTC payload.
+
+    originalTrailingBytes=bytes.slice(
+      parsed.expectedFileSize
+    );
+
+    setStatus("Loading ASTC decoder...");
+
+    const {m,context,swizzle}=
+      await makeCodecContext(parsed);
+
+    const payload=bytes.subarray(
+      16,
+      16+parsed.expectedPayload
+    );
+
+    const output=new m.ASTCImage(
+      m.ASTCType.U8,
+      parsed.width,
+      parsed.height
+    );
+
+    setStatus("Decoding original texture...");
+
+    await context.decompress(
+      payload,
+      output,
+      swizzle
+    );
+
+    const pixels=new Uint8ClampedArray(output.data);
+
+    if(
+      pixels.length!==parsed.width*parsed.height*4
+    ){
+      throw new Error("Invalid decoded pixel data.");
+    }
+
+    decodedRGBA=pixels;
+
+    // Preview-only flip.
+
+    drawRGBA(
+      $("originalCanvas"),
+      decodedRGBA,
+      parsed.width,
+      parsed.height,
+      true
+    );
+
+    $("info").textContent=
+      `File: ${file.name}\n`+
+      `Format: ASTC LDR sRGB\n`+
+      `Block: ${parsed.bw}×${parsed.bh}\n`+
+      `Dimensions: ${parsed.width}×${parsed.height}\n`+
+      `Depth: ${parsed.depth}\n`+
+      `Original size: ${bytes.length} bytes\n`+
+      `ASTC payload: ${parsed.expectedPayload} bytes\n`+
+      `Trailing bytes preserved: ${originalTrailingBytes.length} bytes`;
+
+    $("downloadPng").disabled=false;
+
+    setStatus(
+      "Original texture loaded successfully. Trailing bytes preserved.",
+      "ok"
+    );
+
+  }catch(error){
+
+    resetTextureState();
+
+    setStatus(
+      "Could not open texture:\n"+error.message,
+      "err"
+    );
+  }
+
+});
+
+
+// ==================================
+// ORIGINAL PNG DOWNLOAD
+// ==================================
+
+$("downloadPng").addEventListener("click",()=>{
+
+  if(!decodedRGBA||!header)return;
+
+  const canvas=document.createElement("canvas");
+
+  drawRGBA(
+    canvas,
+    decodedRGBA,
+    header.width,
+    header.height,
+    true
+  );
+
+  canvas.toBlob(blob=>{
+
+    if(blob){
+      downloadBlob(blob,"original-texture.png");
+    }else{
+      setStatus("PNG creation failed.","err");
+    }
+
+  },"image/png");
+
+});
+
+
+// ==================================
+// REPLACEMENT IMAGE
+// ==================================
+
+$("replacement").addEventListener("change",async event=>{
+
+  const file=event.target.files?.[0];
+
+  if(!file)return;
+
+  if(!header||!decodedRGBA){
+
+    setStatus(
+      "Upload original ASTC texture first.",
+      "err"
+    );
+
+    event.target.value="";
+    return;
+  }
+
+  try{
+
+    setStatus("Loading replacement image...");
+
+    const bitmap=await createImageBitmap(file);
+
+    const canvas=document.createElement("canvas");
+
+    canvas.width=header.width;
+    canvas.height=header.height;
+
+    const ctx=canvas.getContext("2d",{
+      willReadFrequently:true
+    });
+
+    ctx.clearRect(
+      0,0,
+      header.width,
+      header.height
+    );
+
+    // Resize replacement image.
+
+    ctx.imageSmoothingQuality="high";
+    ctx.drawImage(
+      bitmap,
+      0,0,
+      header.width,
+      header.height
+    );
+
+    bitmap.close?.();
+
+    replacementRGBA=new Uint8ClampedArray(
+      ctx.getImageData(
+        0,0,
+        header.width,
+        header.height
+      ).data
+    );
+
+    drawRGBA(
+      $("replacementCanvas"),
+      replacementRGBA,
+      header.width,
+      header.height,
+      false
+    );
+
+    $("replacementInfo").textContent=
+      `Selected: ${file.name}\n`+
+      `Output: ${header.width}×${header.height}\n`+
+      `Alpha channel: Preserved in source pixels`;
+
+    $("export").disabled=false;
+    $("clearReplacement").disabled=false;
+
+    setStatus(
+      "Replacement image ready.",
+      "ok"
+    );
+
+  }catch(error){
+
+    replacementRGBA=null;
+
+    $("export").disabled=true;
+    $("clearReplacement").disabled=true;
+
+    setStatus(
+      "Image loading failed:\n"+error.message,
+      "err"
+    );
+  }
+
+});
+
+
+// ==================================
+// CLEAR REPLACEMENT
+// ==================================
+
+$("clearReplacement").addEventListener("click",()=>{
+
+  replacementRGBA=null;
+
+  $("replacement").value="";
+
+  $("replacementCanvas").width=0;
+  $("replacementCanvas").height=0;
+
+  $("replacementInfo").textContent=
+    "Replacement image cleared.";
+
+  $("export").disabled=true;
+  $("clearReplacement").disabled=true;
+
+  setStatus("Replacement cleared.");
+
+});
+
+
+// ==================================
+// EXPORT ASTC
+// ==================================
+
+$("export").addEventListener("click",async()=>{
+
+  if(!header||!replacementRGBA||!originalBytes)return;
+
+  $("export").disabled=true;
+  $("clearReplacement").disabled=true;
+
+  try{
+
+    setStatus("Loading ASTC encoder...");
+
+    const {m,context,swizzle}=
+      await makeCodecContext(header);
+
+    // Preview stays upright; exported pixels are flipped to match
+    // the game's bottom-up texture storage.
+    const exportPixels=orient(
+      replacementRGBA,header.width,header.height,
+      true,false
+    );
+
+    const image=new m.ASTCImage(
+      m.ASTCType.U8,
+      header.width,
+      header.height,
+      1,
+      new Uint8Array(exportPixels.buffer)
+    );
+
+    setStatus("Encoding replacement ASTC...");
+
+    const compressed=await context.compress(
+      image,
+      swizzle
+    );
+
+    const payload=
+      compressed instanceof Uint8Array
+      ? compressed
+      : new Uint8Array(compressed);
+
+    if(payload.length!==header.expectedPayload){
+
+      throw new Error(
+        `Encoder output mismatch: ${payload.length} bytes. Expected ${header.expectedPayload}.`
+      );
+    }
+
+
+    // REBUILD ASTC HEADER
+
+    const outHeader=new Uint8Array(16);
+
+    outHeader.set([
+      0x13,
+      0xAB,
+      0xA1,
+      0x5C,
+      header.bw,
+      header.bh,
+      header.bd
+    ]);
+
+    write24(outHeader,7,header.width);
+    write24(outHeader,10,header.height);
+    write24(outHeader,13,1);
+
+
+    // IMPORTANT FIX:
+    // Header + new ASTC payload + original trailing bytes.
+
+    const trailing=originalTrailingBytes;
+
+    const finalBytes=new Uint8Array(
+      outHeader.length+
+      payload.length+
+      trailing.length
+    );
+
+    let offset=0;
+
+    finalBytes.set(outHeader,offset);
+    offset+=outHeader.length;
+
+    finalBytes.set(payload,offset);
+    offset+=payload.length;
+
+    // Restore original trailing data exactly.
+
+    finalBytes.set(trailing,offset);
+
+
+    // FINAL FILE NAME
+
+    const outputName=makeModifiedFilename(
+      originalFileName
+    );
+
+
+    // EXPORT
+
+    downloadBlob(
+      new Blob(
+        [finalBytes],
+        {type:"application/octet-stream"}
+      ),
+      outputName
+    );
+
+
+    setStatus(
+      "ASTC export successful!\n"+
+      `Filename: ${outputName}\n`+
+      `Dimensions: ${header.width}×${header.height}\n`+
+      `Block: ${header.bw}×${header.bh}\n`+
+      `ASTC payload: ${payload.length} bytes\n`+
+      `Preserved trailing bytes: ${trailing.length} bytes\n`+
+      `Final file size: ${finalBytes.length} bytes`,
+      "ok"
+    );
+
+  }catch(error){
+
+    setStatus(
+      "ASTC export failed:\n"+error.message,
+      "err"
+    );
+
+  }finally{
+
+    $("export").disabled=!replacementRGBA;
+    $("clearReplacement").disabled=!replacementRGBA;
+
+  }
+
+});
+
+</script>
+</body>
+</html>
